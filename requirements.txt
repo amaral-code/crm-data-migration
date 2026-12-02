@@ -1,0 +1,3 @@
+# dados do projeto 01, versão fixada: a mesma origem em qualquer máquina
+novatech @ git+https://github.com/amaral-code/novatech-data-generator@v1.1.0
+pytest==9.2.0
