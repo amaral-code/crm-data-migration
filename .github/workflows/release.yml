@@ -1,0 +1,34 @@
+name: Release
+
+# CD: cada tag vX.Y.Z roda os testes de novo, gera os entregáveis e publica a release sozinha.
+# Entregável: os CSVs limpos e deduplicados para a carga e o relatório de qualidade.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python -m migracao preparar && git diff --exit-code docs/qualidade.md
+      - run: zip -qr carga-salesforce.zip saida docs/qualidade.md
+      # cria a release da tag com as notas dos commits; se ela já existe, só troca os arquivos
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" carga-salesforce.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" carga-salesforce.zip --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi

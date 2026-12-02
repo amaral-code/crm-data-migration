@@ -1,5 +1,7 @@
 # Migração e qualidade de dados para o Salesforce · NovaTech
 
+[![CI](https://github.com/amaral-code/crm-data-migration/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/crm-data-migration/actions/workflows/ci.yml) [![Release](https://github.com/amaral-code/crm-data-migration/actions/workflows/release.yml/badge.svg)](https://github.com/amaral-code/crm-data-migration/actions/workflows/release.yml) [![Versão](https://img.shields.io/github/v/release/amaral-code/crm-data-migration)](https://github.com/amaral-code/crm-data-migration/releases)
+
 [English below](#english)
 
 Migração dos cadastros da NovaTech para o CRM no Salesforce: limpar, padronizar e deduplicar em Python, transformar no formato do CRM e carregar pela Bulk API na ordem dos relacionamentos, com relatório de qualidade antes e depois. É o projeto 03 da série: a origem é o [gerador de dados](https://github.com/amaral-code/novatech-data-generator) (projeto 01) e o destino é o [CRM de vendas](https://github.com/amaral-code/crm-sales-cloud-b2b) (projeto 02).
@@ -72,6 +74,16 @@ python -m migracao carregar --org novatech         # carga e docs/carga.md
 ```
 
 A carga precisa da [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli), de uma org autenticada (`sf org login web --alias novatech`) e do CRM do projeto 02 já aplicado nela (campos `ID_NovaTech__c`, objeto `Assinatura__c` e o conjunto `NovaTech_Migracao`).
+
+## CI/CD
+
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| CI (`ci.yml`) | push e pull request | lint com ruff; testes e o relatório de qualidade igual ao publicado |
+| Release (`release.yml`) | tag `v*` | roda os testes de novo, gera os CSVs limpos para a carga e o relatório de qualidade e publica a release sozinho |
+| Dependabot | todo mês | pull request para atualizar actions e dependências; o CI decide se entra |
+
+Nova versão: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Estrutura
 
