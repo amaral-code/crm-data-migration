@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  migracao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # a carga usa a Salesforce CLI, que o dublê de teste substitui: o CI não toca em org nenhuma
+      - run: pytest -q
+      # o relatório publicado precisa ser o que o código produz hoje
+      - run: python -m migracao preparar && git diff --exit-code docs/qualidade.md
