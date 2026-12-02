@@ -91,6 +91,9 @@ def preparar(origem: Origem) -> tuple[dict[str, Lote], dict]:
         "Department": "Vendas " + reps["region"],
         "TimeZoneSidKey": "America/Sao_Paulo", "LocaleSidKey": "pt_BR", "LanguageLocaleKey": "pt_BR",
         "EmailEncodingKey": "UTF-8",
+        # usuário novo nasce com Salesforce CRM Content ligado, e a Developer Edition tem poucas
+        # licenças dele: a criação falhava com LICENSE_LIMIT_EXCEEDED. Vendedor não precisa
+        "UserPermissionsSFContentUser": "false",
     })
 
     produto2 = pd.DataFrame({"ProductCode": produtos["product_id"], "Name": produtos["name"],
