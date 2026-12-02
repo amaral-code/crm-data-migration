@@ -32,8 +32,9 @@ def _espaco_errado(v) -> bool:
 def problemas(nome: str, df: pd.DataFrame) -> dict[str, int]:
     """Linhas com cada tipo de problema, contadas só pelos dados."""
     texto = TEXTO[nome][:1] if nome != "leads" else ["company"]  # a coluna de nome do cadastro
+    grupos = agrupar(nome, df)
     r = {
-        "duplicadas": int((agrupar(nome, df) != agrupar(nome, df).index).sum()),
+        "duplicadas": int((grupos != grupos.index).sum()),
         "caixa errada": int(df[texto[0]].map(_caixa_errada).sum()),
         "espaço sobrando": int(df[texto[0]].map(_espaco_errado).sum()),
         "campo vazio": int(df[VAZIOS[nome]].map(vazio).any(axis=1).sum()),
