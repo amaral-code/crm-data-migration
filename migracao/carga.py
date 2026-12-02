@@ -129,7 +129,8 @@ def _ids(org, pasta, soql, chave) -> dict[str, str]:
 
 
 def _lista(valores) -> str:
-    return ",".join(f"'{v}'" for v in valores)
+    # aspa simples escapada: um código como D'AVILA quebraria a consulta (ou mudaria o filtro)
+    return ",".join("'" + str(v).replace("\\", r"\\").replace("'", r"\'") + "'" for v in valores)
 
 
 def preparar_usuarios(org: str, lote: Lote, pasta: Path) -> dict[str, str]:

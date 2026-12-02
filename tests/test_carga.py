@@ -103,3 +103,8 @@ def test_corpo_da_rest_monta_relacionamento_e_pula_vazio():
                        "Visitas_ao_Site__c": "9.0", "Phone": "+5514973471048"})
     assert carga._corpo(linha, "ID_NovaTech__c") == {"Account": {"ID_NovaTech__c": "ACC-000001"}, "LastName": "Lima",
                                                      "Visitas_ao_Site__c": 9, "Phone": "+5514973471048"}
+
+
+def test_valor_com_aspa_nao_quebra_a_consulta():
+    # SOQL escapa a aspa e a própria barra com uma barra
+    assert carga._lista(["REP-000001", "D'AVILA", r"a\b"]) == r"'REP-000001','D\'AVILA','a\\b'"
