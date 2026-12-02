@@ -39,6 +39,18 @@ Lead convertido (1.653) fica de fora: já chega como conta, contato e oportunida
 
 **Carga** (detalhe em [`docs/carga.md`](docs/carga.md)): **14.320 de 14.320 registros** (15 vendedores, 8 produtos, 1.653 contas, 3.114 contatos, 6.347 leads, 1.894 oportunidades, 1.289 assinaturas) em cerca de 4 minutos, zero falha. Na org, o **MRR ativo é R$ 929.329 em 390 contas** e o funil (699 ganhas, 1.101 perdidas, 94 abertas, com valores) bate centavo a centavo com a origem. Rodar a carga de novo atualiza os mesmos registros: nada duplica.
 
+**Os relatórios do CRM (projeto 02) com os dados migrados**, consultados pela API de relatórios depois da carga:
+
+| Relatório | O que mostra |
+| --- | --- |
+| Win rate por vendedor | 15 vendedores, de 22,5% a 51,3%; no total **38,8%** (699 ganhas de 1.800 fechadas), o mesmo número do [SQL do projeto 09](https://github.com/amaral-code/sql-revops-analytics) |
+| Funil por etapa | 1.894 oportunidades, R$ 43,96 milhões nas 6 etapas |
+| Pipeline por mês | R$ 2,29 milhões abertos, para dezembro de 2026 e janeiro de 2027 |
+| Leads por origem e status | 6.347 leads; Google Ads é o canal que mais traz (1.659) |
+| Oportunidades paradas | 2 abertas há mais de 30 dias na mesma etapa: o Flow de alerta cria as tarefas no dia seguinte |
+
+O último só funciona porque a migração gravou `Entrou_na_Etapa_em__c` com a data do histórico: pela data do sistema, toda oportunidade migrada teria 0 dias na etapa.
+
 **O que deu errado no caminho, e ficou com teste:**
 
 1. A primeira deduplicação juntava **todo contato com e-mail inválido num só** (o vazio do pandas é `NaN`, e `NaN` não é `None`): precisão de 87,6%.
@@ -51,7 +63,8 @@ Nos casos 3 e 4 a carga parou com segurança e o modo migração foi desligado, 
 ## Como usar
 
 ```bash
-python -m venv .venv && .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
+python -m venv .venv
+source .venv/Scripts/activate                     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q                                          # sem org: a CLI é trocada por um dublê
 python -m migracao preparar                        # saida/*.csv e docs/qualidade.md
