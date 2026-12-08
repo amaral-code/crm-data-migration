@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from migracao.fontes import carregar
-from migracao.transformar import ORDEM, _mapa, preparar, separar_nome
+from migracao.transformar import ORDEM, _booleano, _mapa, preparar, separar_nome
 
 # listas restritas do CRM do projeto 02 (amaral-code/crm-sales-cloud-b2b): valor fora delas
 # faz a Bulk API recusar a linha inteira
@@ -104,3 +104,25 @@ def test_separar_nome(completo, partes):
 def test_valor_sem_destino_falha_antes_da_carga():
     with pytest.raises(ValueError, match="sem correspondência"):
         _mapa(pd.Series(["preço", "outro motivo"]), {"preço": "Preço"}, "motivo da perda")
+
+
+def test_webinar_e_demonstracao_chegam_como_true_false(lotes):
+    # a origem exporta 0/1 (int64), não bool: um de-para {True: ..., False: ...} devolvia vazio
+    # para os 6.347 leads, e a org ficou com os dois campos false em todos
+    o = carregar()
+    lead = lotes[0]["Lead"].dados.set_index("ID_NovaTech__c")
+    bruto = o.bruto["leads"].set_index("lead_id").loc[lead.index]
+    for campo, coluna in (("Participou_de_Webinar__c", "attended_webinar"),
+                          ("Pediu_Demonstracao__c", "requested_demo")):
+        assert set(lead[campo]) == {"true", "false"}
+        assert ((lead[campo] == "true") == (bruto[coluna] == 1)).all()
+
+
+@pytest.mark.parametrize("valores", [[0, 1, 1], [False, True, True]])
+def test_booleano_aceita_inteiro_ou_bool(valores):
+    assert _booleano(pd.Series(valores), "demo").tolist() == ["false", "true", "true"]
+
+
+def test_booleano_fora_de_0_1_falha_antes_da_carga():
+    with pytest.raises(ValueError, match="demo"):
+        _booleano(pd.Series([0, 2, None]), "demo")

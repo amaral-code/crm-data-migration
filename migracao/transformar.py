@@ -60,6 +60,18 @@ def _mapa(s: pd.Series, de_para: dict, campo: str) -> pd.Series:
     return s.map(de_para)
 
 
+def _booleano(s: pd.Series, campo: str) -> pd.Series:
+    """0/1 ou False/True -> 'false'/'true', e falha alto em qualquer outra coisa.
+
+    A origem exporta 0/1 (int64). Um de-para {True: ..., False: ...} não casa com inteiro no
+    pandas 3: devolvia vazio para todos os leads sem erro nenhum, e a org gravou false.
+    """
+    fora = s[~s.isin([0, 1]) | s.isna()]
+    if len(fora):
+        raise ValueError(f"{campo}: {len(fora)} valores fora de 0/1: {sorted(map(str, set(fora)))[:5]}")
+    return s.astype(int).map({0: "false", 1: "true"})
+
+
 def preparar(origem: Origem) -> tuple[dict[str, Lote], dict]:
     """Limpa, deduplica, religa e traduz. Devolve os lotes e os números do caminho."""
     b = origem.bruto
@@ -131,8 +143,8 @@ def preparar(origem: Origem) -> tuple[dict[str, Lote], dict]:
         "State": leads["state"], "Country": "Brasil",
         "Porte_da_Empresa__c": leads["company_size"], "Visitas_ao_Site__c": leads["page_views"],
         "Emails_Abertos__c": leads["email_opens"],
-        "Participou_de_Webinar__c": leads["attended_webinar"].map({True: "true", False: "false"}),
-        "Pediu_Demonstracao__c": leads["requested_demo"].map({True: "true", False: "false"}),
+        "Participou_de_Webinar__c": _booleano(leads["attended_webinar"], "webinar"),
+        "Pediu_Demonstracao__c": _booleano(leads["requested_demo"], "demonstração"),
         "LeadSource": _mapa(leads["channel"], CANAL, "origem do lead"),
         "Status": _mapa(leads["status"], STATUS_LEAD, "status do lead"),
         "_rep": leads["owner_rep_id"],
