@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from migracao import qualidade
-from migracao.deduplicacao import agrupar, deduplicar, religar
+from migracao.deduplicacao import agrupar, deduplicar, quase_igual, religar
 from migracao.fontes import carregar
 from migracao.limpeza import padronizar
 
@@ -61,3 +61,35 @@ def test_acha_todas_as_duplicatas_sem_juntar_registro_diferente(origem, nome, re
 def test_so_pelo_nome_juntaria_827_empresas_diferentes(origem):
     # é por isso que a regra de conta compara estado, setor, porte e funcionários
     assert qualidade.so_pelo_nome(padronizar("accounts", origem.bruto["accounts"])) == 827
+
+
+def contas(linhas):
+    return pd.DataFrame(linhas, columns=["account_id", "name", "state", "industry", "company_size", "employees"])
+
+
+@pytest.mark.parametrize("a, b, esperado", [
+    ("silva ltda", "silav ltda", True),     # vizinhas invertidas
+    ("silva ltda", "silva ltd", True),      # uma a menos
+    ("silva ltda", "silvaa ltda", True),    # uma a mais
+    ("silva ltda", "selva ltda", True),     # uma trocada
+    ("silva ltda", "selva ltd", False),     # duas
+    ("paz", "luz", False),
+])
+def test_quase_igual_e_no_maximo_um_erro(a, b, esperado):
+    assert quase_igual(a, b) is esperado
+
+
+def test_nome_com_erro_de_digitacao_junta_so_com_os_outros_4_campos_iguais():
+    df = contas([("ACC-000001", "Silva Ltda.", "SP", "Saúde", "1-10", 3),
+                 ("ACC-000009", "Silav Ltda.", "SP", "Saúde", "1-10", 3),   # a cópia, digitada errado
+                 ("ACC-000010", "Silav Ltda.", "RJ", "Saúde", "1-10", 3)])  # outro estado: outra empresa
+    assert agrupar("accounts", df).to_dict() == {
+        "ACC-000001": "ACC-000001", "ACC-000009": "ACC-000001", "ACC-000010": "ACC-000010"}
+    assert agrupar("accounts", df, aproximado=False)["ACC-000009"] == "ACC-000009"
+
+
+def test_regra_aproximada_nao_muda_nada_na_base_que_foi_para_a_org():
+    # a seed 42 foi carregada em 02/12/2026: a regra nova não pode mudar um sobrevivente
+    o = carregar()
+    p = padronizar("accounts", o.bruto["accounts"])
+    assert agrupar("accounts", p).equals(agrupar("accounts", p, aproximado=False))

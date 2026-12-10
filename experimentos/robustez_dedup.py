@@ -8,10 +8,10 @@
    - contatos e leads: e-mail com erro de digitação no domínio.
    Mede precisão e recall de novo, contra o mesmo gabarito.
 
-3. A alternativa "aproximada" para contas: os mesmos 4 campos iguais e o
-   nome a no máximo 1 erro de digitação (distância de Damerau-Levenshtein).
-   Só aqui, no experimento: entra na migração se ganhar recall sem perder
-   precisão.
+3. A regra exata contra a aproximada para contas: os mesmos 4 campos iguais e
+   o nome a no máximo 1 erro de digitação (Damerau-Levenshtein). A aproximada
+   ganhou recall sem perder precisão e passou a ser a da migração; a exata
+   continua aqui como comparação (aproximado=False).
 
     python experimentos/robustez_dedup.py     # grava resultados/robustez_dedup.csv
 """
@@ -25,59 +25,20 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
-from migracao import qualidade  # noqa: E402
 from migracao.deduplicacao import agrupar  # noqa: E402
 from migracao.fontes import carregar  # noqa: E402
-from migracao.limpeza import chave_texto, padronizar  # noqa: E402
+from migracao.limpeza import padronizar  # noqa: E402
 
 TABELAS = ["accounts", "contacts", "leads"]
 ID = {"accounts": "account_id", "contacts": "contact_id", "leads": "lead_id"}
 FRACOES = [0.0, 0.1, 0.25, 0.5]
 
 
-def distancia_1(a: str, b: str) -> bool:
-    """Verdadeiro se a e b diferem por no máximo 1 troca, inserção, remoção ou inversão de vizinhas."""
-    if a == b:
-        return True
-    if abs(len(a) - len(b)) > 1:
-        return False
-    if len(a) == len(b):
-        dif = [i for i in range(len(a)) if a[i] != b[i]]
-        return len(dif) == 1 or (len(dif) == 2 and dif[1] == dif[0] + 1
-                                 and a[dif[0]] == b[dif[1]] and a[dif[1]] == b[dif[0]])
-    curto, longo = sorted((a, b), key=len)
-    return any(longo[:i] + longo[i + 1:] == curto for i in range(len(longo)))
-
-
-def agrupar_aproximado(df: pd.DataFrame) -> pd.Series:
-    """Regra exata, mais: mesmos 4 campos e nome a 1 erro de distância."""
-    mapa = agrupar("accounts", df).to_dict()
-
-    def raiz(i):
-        while mapa[i] != i:
-            i = mapa[i]
-        return i
-    bloco = df.assign(_n=df["name"].map(chave_texto)).dropna(subset=["_n"])
-    for _, g in bloco.groupby(["state", "industry", "company_size", "employees"]):
-        linhas = list(zip(g["account_id"], g["_n"]))
-        for x in range(len(linhas)):
-            for y in range(x + 1, len(linhas)):
-                (i, a), (j, b) = linhas[x], linhas[y]
-                if a != b and distancia_1(a, b):
-                    ri, rj = raiz(i), raiz(j)
-                    if ri != rj:
-                        menor, maior = sorted((ri, rj))
-                        mapa[maior] = menor
-    return pd.Series({i: raiz(i) for i in mapa})
-
-
 def medir(bruto: dict, gabarito: pd.DataFrame, nome: str, aproximado: bool = False) -> dict:
     p = padronizar(nome, bruto[nome])
-    if not aproximado:
-        return qualidade.deduplicacao(nome, p, gabarito)
     dup = gabarito[(gabarito.table == nome) & (gabarito.issue == "duplicate")]
     reais = set(zip(dup.record_id, dup.original_value))
-    achados = {(i, s) for i, s in agrupar_aproximado(p).items() if i != s}
+    achados = {(i, s) for i, s in agrupar(nome, p, aproximado=aproximado).items() if i != s}
     certos = len(reais & achados)
     return {"reais": len(reais), "achadas": len(achados), "certas": certos,
             "precisao": certos / len(achados) if achados else 1.0, "recall": certos / len(reais)}
