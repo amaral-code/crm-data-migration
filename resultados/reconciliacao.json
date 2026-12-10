@@ -1,0 +1,63 @@
+{
+  "conferido_em": "2026-12-10T07:58Z",
+  "contagem": {
+    "Account": {
+      "esperado": 1653,
+      "na_org": 1653
+    },
+    "Contact": {
+      "esperado": 3114,
+      "na_org": 3114
+    },
+    "Lead": {
+      "esperado": 6347,
+      "na_org": 6347
+    },
+    "Opportunity": {
+      "esperado": 1894,
+      "na_org": 1894
+    },
+    "Assinatura__c": {
+      "esperado": 1289,
+      "na_org": 1289
+    }
+  },
+  "negocio": [
+    {
+      "medida": "MRR ativo (soma das assinaturas ativas)",
+      "origem": 929329.0,
+      "org": 929329.0
+    },
+    {
+      "medida": "Contas com MRR ativo",
+      "origem": 390.0,
+      "org": 390.0
+    },
+    {
+      "medida": "Fechada Ganha: quantidade",
+      "origem": 699.0,
+      "org": 699.0
+    },
+    {
+      "medida": "Fechada Ganha: valor",
+      "origem": 15924486.0,
+      "org": 15924486.0
+    },
+    {
+      "medida": "Fechada Perdida: quantidade",
+      "origem": 1101.0,
+      "org": 1101.0
+    },
+    {
+      "medida": "Fechada Perdida: valor",
+      "origem": 25738020.0,
+      "org": 25738020.0
+    },
+    {
+      "medida": "Oportunidades abertas",
+      "origem": 94.0,
+      "org": 94.0
+    }
+  ],
+  "diferencas": []
+}

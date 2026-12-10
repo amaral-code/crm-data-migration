@@ -108,3 +108,21 @@ def test_corpo_da_rest_monta_relacionamento_e_pula_vazio():
 def test_valor_com_aspa_nao_quebra_a_consulta():
     # SOQL escapa a aspa e a própria barra com uma barra
     assert carga._lista(["REP-000001", "D'AVILA", r"a\b"]) == r"'REP-000001','D\'AVILA','a\\b'"
+
+
+def test_conferir_sai_com_1_quando_a_org_nao_bate(monkeypatch, tmp_path):
+    from migracao import __main__ as cli
+    monkeypatch.setattr(cli, "RAIZ", tmp_path)
+    monkeypatch.setattr(cli.carga, "conferir", lambda org, lotes, pasta: {"Lead": (6347, 6346)})
+    monkeypatch.setattr(cli.carga, "conferir_negocio", lambda org, o, pasta: [("MRR", 929329.0, 929329.0)])
+    assert cli.conferir("org", None, {}) == 1
+    r = (tmp_path / "resultados" / "reconciliacao.json").read_text(encoding="utf-8")
+    assert "Lead: esperado 6347, na org 6346" in r
+
+
+def test_conferir_sai_com_0_quando_bate(monkeypatch, tmp_path):
+    from migracao import __main__ as cli
+    monkeypatch.setattr(cli, "RAIZ", tmp_path)
+    monkeypatch.setattr(cli.carga, "conferir", lambda org, lotes, pasta: {"Lead": (6347, 6347)})
+    monkeypatch.setattr(cli.carga, "conferir_negocio", lambda org, o, pasta: [("MRR", 929329.0, 929329.004)])
+    assert cli.conferir("org", None, {}) == 0
