@@ -1,0 +1,62 @@
+teste,seed,tabela,fracao_afetada,reais,achadas,certas,precisao,recall
+outra seed,1,accounts,0.0000,79,79,79,1.0000,1.0000
+outra seed,1,contacts,0.0000,152,152,152,1.0000,1.0000
+outra seed,1,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,2,accounts,0.0000,82,82,82,1.0000,1.0000
+outra seed,2,contacts,0.0000,156,156,156,1.0000,1.0000
+outra seed,2,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,3,accounts,0.0000,81,81,81,1.0000,1.0000
+outra seed,3,contacts,0.0000,157,157,157,1.0000,1.0000
+outra seed,3,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,4,accounts,0.0000,81,81,81,1.0000,1.0000
+outra seed,4,contacts,0.0000,157,157,157,1.0000,1.0000
+outra seed,4,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,5,accounts,0.0000,84,84,84,1.0000,1.0000
+outra seed,5,contacts,0.0000,159,159,159,1.0000,1.0000
+outra seed,5,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,6,accounts,0.0000,82,82,82,1.0000,1.0000
+outra seed,6,contacts,0.0000,154,154,154,1.0000,1.0000
+outra seed,6,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,7,accounts,0.0000,84,84,84,1.0000,1.0000
+outra seed,7,contacts,0.0000,161,161,161,1.0000,1.0000
+outra seed,7,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,8,accounts,0.0000,80,81,79,0.9753,0.9875
+outra seed,8,contacts,0.0000,151,151,151,1.0000,1.0000
+outra seed,8,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,9,accounts,0.0000,82,82,82,1.0000,1.0000
+outra seed,9,contacts,0.0000,158,158,158,1.0000,1.0000
+outra seed,9,leads,0.0000,400,400,400,1.0000,1.0000
+outra seed,10,accounts,0.0000,80,80,80,1.0000,1.0000
+outra seed,10,contacts,0.0000,154,154,154,1.0000,1.0000
+outra seed,10,leads,0.0000,400,400,400,1.0000,1.0000
+nome com erro de digitação,42,accounts,0.0000,83,83,83,1.0000,1.0000
+nome com erro de digitação,42,accounts,0.1000,83,76,76,1.0000,0.9157
+nome com erro de digitação,42,accounts,0.2500,83,63,63,1.0000,0.7590
+nome com erro de digitação,42,accounts,0.5000,83,45,45,1.0000,0.5422
+funcionários atualizados,42,accounts,0.0000,83,83,83,1.0000,1.0000
+funcionários atualizados,42,accounts,0.1000,83,75,75,1.0000,0.9036
+funcionários atualizados,42,accounts,0.2500,83,63,63,1.0000,0.7590
+funcionários atualizados,42,accounts,0.5000,83,42,42,1.0000,0.5060
+e-mail com erro no domínio,42,contacts,0.0000,156,156,156,1.0000,1.0000
+e-mail com erro no domínio,42,contacts,0.1000,156,156,156,1.0000,1.0000
+e-mail com erro no domínio,42,contacts,0.2500,156,156,156,1.0000,1.0000
+e-mail com erro no domínio,42,contacts,0.5000,156,156,156,1.0000,1.0000
+e-mail com erro no domínio,42,leads,0.0000,400,400,400,1.0000,1.0000
+e-mail com erro no domínio,42,leads,0.1000,400,400,400,1.0000,1.0000
+e-mail com erro no domínio,42,leads,0.2500,400,400,400,1.0000,1.0000
+e-mail com erro no domínio,42,leads,0.5000,400,400,400,1.0000,1.0000
+"regra aproximada, outra seed",42,accounts,0.0000,83,83,83,1.0000,1.0000
+"regra aproximada, outra seed",1,accounts,0.0000,79,79,79,1.0000,1.0000
+"regra aproximada, outra seed",2,accounts,0.0000,82,82,82,1.0000,1.0000
+"regra aproximada, outra seed",3,accounts,0.0000,81,81,81,1.0000,1.0000
+"regra aproximada, outra seed",4,accounts,0.0000,81,81,81,1.0000,1.0000
+"regra aproximada, outra seed",5,accounts,0.0000,84,84,84,1.0000,1.0000
+"regra aproximada, outra seed",6,accounts,0.0000,82,82,82,1.0000,1.0000
+"regra aproximada, outra seed",7,accounts,0.0000,84,84,84,1.0000,1.0000
+"regra aproximada, outra seed",8,accounts,0.0000,80,81,79,0.9753,0.9875
+"regra aproximada, outra seed",9,accounts,0.0000,82,82,82,1.0000,1.0000
+"regra aproximada, outra seed",10,accounts,0.0000,80,80,80,1.0000,1.0000
+"regra aproximada, nome com erro de digitação",42,accounts,0.0000,83,83,83,1.0000,1.0000
+"regra aproximada, nome com erro de digitação",42,accounts,0.1000,83,83,83,1.0000,1.0000
+"regra aproximada, nome com erro de digitação",42,accounts,0.2500,83,83,83,1.0000,1.0000
+"regra aproximada, nome com erro de digitação",42,accounts,0.5000,83,83,83,1.0000,1.0000
