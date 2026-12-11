@@ -21,7 +21,7 @@ class CliFalsa:
         self.chamadas.append(args)
         cmd = " ".join(args[:3])
         if cmd.startswith("org display"):
-            return {"result": {"username": "eu@exemplo.invalid", "id": "00Dak00000vdunGEAQ"}}
+            return {"result": {"username": "eu@exemplo.invalid", "id": "00D000000000000AAA"}}
         if cmd.startswith("data query"):
             soql = Path(args[3]).read_text(encoding="utf-8")
             if "FROM PermissionSet WHERE" in soql:
